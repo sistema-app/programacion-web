@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Programación Web</title>
+
+<!-- ANGULAR -->
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+<!-- TAILWIND -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- THREE JS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<!-- FONT -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    overflow-x:hidden;
+    color:white;
+    background:#050816;
+    transition:background 1.5s ease;
+}
+
+/* ===========================
+   LOADER
+=========================== */
+
+#loader{
+    position:fixed;
+    inset:0;
+    background:#050816;
+    z-index:999999;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+.loader-sphere{
+    width:140px;
+    height:140px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.1);
+    position:relative;
+    animation:rotateLoader 6s linear infinite;
+    backdrop-filter:blur(10px);
+}
+
+.loader-sphere::before,
+.loader-sphere::after{
+    content:'';
+    position:absolute;
+    inset:-10px;
+    border-radius:50%;
+    border:2px solid transparent;
+}
+
+.loader-sphere::before{
+    border-top:2px solid #00d4ff;
+    animation:rotateLoader 3s linear infinite;
+}
+
+.loader-sphere::after{
+    border-bottom:2px solid #7c3aed;
+    animation:rotateLoaderReverse 4s linear infinite;
+}
+
+@keyframes rotateLoader{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+}
+
+@keyframes rotateLoaderReverse{
+    from{transform:rotate(360deg);}
+    to{transform:rotate(0deg);}
+}
+
+.loader-text{
+    margin-top:30px;
+    font-size:1.1rem;
+    letter-spacing:5px;
+    color:#dbeafe;
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    0%,100%{opacity:.4;}
+    50%{opacity:1;}
+}
+
+/* ===========================
+   CURSOR GLOW
+=========================== */
+
+.cursor{
+    position:fixed;
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    background:radial-gradient(circle,#00d4ff,#7c3aed);
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    z-index:99999;
+    mix-blend-mode:screen;
+    filter:blur(4px);
+    opacity:.8;
+}
+
+/* ===========================
+   NAVBAR
+=========================== */
+
+nav{
+    position:fixed;
+    top:20px;
+    left:50%;
+    transform:translateX(-50%);
+    width:90%;
+    max-width:1100px;
+    z-index:999;
+}
+
+.nav-inner{
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:999px;
+    padding:14px 28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    box-shadow:0 8px 40px rgba(0,0,0,.3);
+}
+
+.nav-links{
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+}
+
+.nav-links a{
+    color:#dbeafe;
+    text-decoration:none;
+    transition:.3s;
+    font-size:.95rem;
+}
+
+.nav-links a:hover{
+    color:#00d4ff;
+}
+
+/* ===========================
+   THREE CANVAS
+=========================== */
+
+#bg-canvas{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    z-index:-5;
+}
+
+/* ===========================
+   AURORA
+=========================== */
+
+.aurora{
+    position:fixed;
+    inset:0;
+    overflow:hidden;
+    z-index:-4;
+}
+
+.blob{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(90px);
+    opacity:.25;
+    animation:floatBlob 18s infinite ease-in-out;
+}
+
+.blob1{
+    width:500px;
+    height:500px;
+    background:#00d4ff;
+    top:-150px;
+    left:-100px;
+}
+
+.blob2{
+    width:500px;
+    height:500px;
+    background:#7c3aed;
+    top:30%;
+    right:-120px;
+    animation-delay:3s;
+}
+
+.blob3{
+    width:450px;
+    height:450px;
+    background:#00ffb3;
+    bottom:-180px;
+    left:25%;
+    animation-delay:6s;
+}
+
+@keyframes floatBlob{
+    0%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(50px,-50px) scale(1.1);}
+    100%{transform:translate(0,0) scale(1);}
+}
+
+/* ===========================
+   GENERAL
+=========================== */
+
+section{
+    position:relative;
+    z-index:5;
+    padding:120px 24px;
+}
+
+.gradient{
+    background:linear-gradient(135deg,#00d4ff,#7c3aed,#00ffb3);
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.hero{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+
+.glass{
+    position:relative;
+    overflow:hidden;
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:30px;
+    box-shadow:0 10px 40px rgba(0,0,0,.35);
+    transition:all .3s ease;
+    transform-style:preserve-3d;
+}
+
+.glass::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,.12),
+        transparent
+    );
+    transform:translateX(-100%);
+    animation:shine 6s infinite linear;
+}
+
+@keyframes shine{
+    to{
+        transform:translateX(200%);
+    }
+}
+
+.card-hover:hover{
+    border-color:rgba(0,212,255,.25);
+    box-shadow:0 20px 70px rgba(0,212,255,.12);
+}
+
+.logo{
+    width:90px;
+    height:90px;
+    object-fit:contain;
+    animation:floating 5s infinite ease-in-out;
+    filter:drop-shadow(0 0 20px rgba(255,255,255,.15));
+}
+
+@keyframes floating{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(-16px);}
+    100%{transform:translateY(0px);}
+}
+
+.section-title{
+    position:relative;
+    display:inline-block;
+    margin-bottom:60px;
+}
+
+.section-title::after{
+    content:'';
+    position:absolute;
+    width:60%;
+    height:4px;
+    left:0;
+    bottom:-12px;
+    border-radius:999px;
+    background:linear-gradient(to right,#00d4ff,#7c3aed);
+}
+
+.fade-section{
+    opacity:0;
+    transform:translateY(80px) scale(.95);
+    transition:all 1.2s ease;
+}
+
+.fade-section.visible{
+    opacity:1;
+    transform:translateY(0) scale(1);
+}
+
+.separator{
+    width:100%;
+    overflow:hidden;
+    line-height:0;
+    margin-top:-1px;
+}
+
+.separator svg{
+    display:block;
+    width:100%;
+    height:100px;
+}
+
+footer{
+    padding:80px 20px;
+    text-align:center;
+    position:relative;
+    z-index:5;
+}
+
+.footer-line{
+    width:100%;
+    height:2px;
+    margin-bottom:30px;
+    background:linear-gradient(90deg,#00d4ff,#7c3aed,#00ffb3);
+}
+
+.bullet{
+    color:#00d4ff;
+    margin-right:10px;
+}
+
+@media(max-width:768px){
+
+    .nav-links{
+        display:none;
+    }
+
+    .logo{
+        width:65px;
+        height:65px;
+    }
+
+}
+
+</style>
+</head>
+
+<body ng-app="webApp" ng-controller="MainController">
+
+<!-- LOADER -->
+<div id="loader">
+    <div class="loader-sphere"></div>
+    <div class="loader-text">LOADING EXPERIENCE</div>
+</div>
+
+<!-- CURSOR -->
+<div class="cursor"></div>
+
+<!-- AURORA -->
+<div class="aurora">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="nav-inner">
+        <div class="gradient font-bold text-xl">
+            Programación Web
+        </div>
+
+        <div class="nav-links">
+            <a href="#usos">Usos</a>
+            <a href="#historia">Historia</a>
+            <a href="#intro">Introducción</a>
+            <a href="#frontend">Frontend</a>
+            <a href="#desarrollo">Desarrollo</a>
+        </div>
+    </div>
+</nav>
+
+<!-- CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- HERO -->
+<section class="hero fade-section">
+
+<div class="max-w-6xl">
+
+<h1 class="text-5xl md:text-7xl font-extrabold mb-10">
+<span class="gradient">Programación Web</span>
+</h1>
+
+<div class="glass card-hover p-8 md:p-12">
+
+<h2 class="text-3xl font-bold mb-6 gradient">
+¿Qué es la programación web?
+</h2>
+
+<p class="text-gray-200 text-lg leading-9">
+La programación web es una rama de la informática que se encarga de crear, mantener y dar soporte técnico a aplicaciones que funcionan en Internet.
+</p>
+
+<p class="text-gray-200 text-lg leading-9 mt-6">
+Básicamente se distribuye en tres bloques: Frontend, Backend y Bases de Datos.
+</p>
+
+<p class="text-gray-200 text-lg leading-9 mt-6">
+Las herramientas y lenguajes más comunes e imprescindibles son: HTML, CSS, JavaScript, MySQL, PHP, así como diversos Frameworks de desarrollo.
+</p>
+
+<div class="flex flex-wrap justify-center gap-8 mt-14">
+
+<img src="html.png" class="logo">
+<img src="css.png" class="logo">
+<img src="js.png" class="logo">
+<img src="mysql.png" class="logo">
+<img src="php.png" class="logo">
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<div class="separator">
+<svg viewBox="0 0 1440 120">
+<path fill="rgba(255,255,255,0.03)"
+d="M0,64L80,58.7C160,53,320,43,480,58.7C640,75,800,117,960,117.3C1120,117,1280,75,1360,53.3L1440,32L1440,120L0,120Z"></path>
+</svg>
+</div>
+
+<!-- USOS -->
+<section id="usos" class="fade-section">
+
+<div class="max-w-6xl mx-auto">
+
+<h2 class="section-title text-4xl md:text-5xl font-bold">
+Usos
+</h2>
+
+<div class="glass card-hover p-8 md:p-12">
+
+<p class="text-gray-200 text-lg leading-9">
+La programación web se utiliza para crear sitios y aplicaciones que funcionan a través de Internet, permitiendo desarrollar tiendas en línea, redes sociales, plataformas educativas, sistemas empresariales y servicios de entretenimiento. Gracias a ella, las personas pueden realizar compras en páginas como Amazon, comunicarse mediante redes sociales como Facebook o disfrutar de contenido multimedia en plataformas como Netflix. Además, la programación web facilita la creación de aplicaciones para bancos, videollamadas, cursos en línea y gestión de información empresarial, convirtiéndose en una herramienta fundamental para el funcionamiento de los servicios digitales modernos.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- HISTORIA -->
+<section id="historia" class="fade-section">
+
+<div class="max-w-6xl mx-auto">
+
+<h2 class="section-title text-4xl md:text-5xl font-bold">
+Historia
+</h2>
+
+<div class="glass card-hover p-8 md:p-12">
+
+<p class="text-gray-200 text-lg leading-9">
+La historia de la programación web ha pasado por varias épocas e hitos importantes. En la década de 1990 surgieron las primeras páginas web creadas con HTML, las cuales eran simples y estáticas. Más adelante apareció JavaScript, permitiendo agregar interactividad a los sitios web. Con el crecimiento de Internet surgieron las bases de datos y lenguajes del lado del servidor como PHP, lo que hizo posible crear aplicaciones dinámicas como tiendas en línea y redes sociales. En los años 2000 aparecieron plataformas modernas y servicios interactivos como Facebook y YouTube. Actualmente, la programación web incluye tecnologías avanzadas para aplicaciones móviles, inteligencia artificial y servicios en la nube, permitiendo experiencias más rápidas, seguras e interactivas para los usuarios.
+</p>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- INTRO -->
+<section id="intro" class="fade-section">
+
+<div class="max-w-6xl mx-auto">
+
+<h2 class="section-title text-4xl md:text-5xl font-bold">
+Introducción a la Web
+</h2>
+
+<div class="grid lg:grid-cols-2 gap-10">
+
+<div class="glass card-hover p-8">
+
+<p class="text-gray-200 text-lg leading-9">
+En este nivel vas a adquirir las bases necesarias para comenzar en el desarrollo web, aprenderás a estructurar, diseñar y programar tus primeras soluciones de software para las empresas. Abarcaremos temas como:
+</p>
+
+</div>
+
+<div class="glass card-hover p-8">
+
+<ul class="space-y-5 text-lg text-gray-200">
+<li><span class="bullet">•</span>Introducción a HTML</li>
+<li><span class="bullet">•</span>Implementación de CSS</li>
+<li><span class="bullet">•</span>JavaScript básico</li>
+<li><span class="bullet">•</span>Manejo de JSON</li>
+<li><span class="bullet">•</span>Primeros inicios con PHP</li>
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- FRONTEND -->
+<section id="frontend" class="fade-section">
+
+<div class="max-w-6xl mx-auto">
+
+<h2 class="section-title text-4xl md:text-5xl font-bold">
+Frontend y Backend
+</h2>
+
+<div class="grid lg:grid-cols-2 gap-10">
+
+<div class="glass card-hover p-8">
+
+<p class="text-gray-200 text-lg leading-9">
+Este módulo está diseñado para brindarte una formación integral en desarrollo web a nivel de Frontend y Backend, abordando los principios fundamentales de la construcción de aplicaciones web modernas e integrando las siguientes tecnologías:
+</p>
+
+</div>
+
+<div class="glass card-hover p-8">
+
+<ul class="space-y-5 text-lg text-gray-200">
+<li><span class="bullet">•</span>Conexiones a bases de datos MySQL</li>
+<li><span class="bullet">•</span>Implementación de PHP</li>
+<li><span class="bullet">•</span>Operaciones CRUD (Create - Read - Update - Delete)</li>
+<li><span class="bullet">•</span>API's</li>
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- DESARROLLO -->
+<section id="desarrollo" class="fade-section">
+
+<div class="max-w-6xl mx-auto">
+
+<h2 class="section-title text-4xl md:text-5xl font-bold">
+Implementación y Desarrollo
+</h2>
+
+<div class="grid lg:grid-cols-2 gap-10">
+
+<div class="glass card-hover p-8">
+
+<p class="text-gray-200 text-lg leading-9">
+Aquí es momento de integrar todo lo aprendido en los niveles anteriores, con la finalidad de desarrollar una plataforma web completa con conexión a bases de datos relacionales, siguiendo una metodología práctica y orientada a proyectos reales. Incorporarás elementos fundamentales al proyecto:
+</p>
+
+</div>
+
+<div class="glass card-hover p-8">
+
+<ul class="space-y-5 text-lg text-gray-200">
+<li><span class="bullet">•</span>Integración de Logins</li>
+<li><span class="bullet">•</span>Procesos CRUD avanzados</li>
+<li><span class="bullet">•</span>Generación de reportes</li>
+</ul>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+
+<div class="max-w-6xl mx-auto">
+
+<div class="footer-line"></div>
+
+<h3 class="text-3xl font-bold gradient">
+Desarrollado por Jonathan López
+</h3>
+
+</div>
+
+</footer>
+
+<script>
+
+// ANGULAR
+const app = angular.module('webApp', []);
+app.controller('MainController', function($scope){});
+
+// ======================
+// LOADER
+// ======================
+
+window.addEventListener('load',()=>{
+
+    setTimeout(()=>{
+
+        document.getElementById('loader').style.opacity='0';
+
+        document.getElementById('loader').style.pointerEvents='none';
+
+        setTimeout(()=>{
+            document.getElementById('loader').remove();
+        },1000);
+
+    },2200);
+
+});
+
+// ======================
+// CURSOR
+// ======================
+
+const cursor = document.querySelector('.cursor');
+
+document.addEventListener('mousemove',(e)=>{
+
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+
+});
+
+// ======================
+// SCROLL REVEAL
+// ======================
+
+const sections = document.querySelectorAll('.fade-section');
+
+const reveal = () => {
+
+    sections.forEach(section=>{
+
+        const top = section.getBoundingClientRect().top;
+
+        if(top < window.innerHeight - 120){
+
+            section.classList.add('visible');
+
+        }
+
+    });
+
+};
+
+window.addEventListener('scroll', reveal);
+reveal();
+
+// ======================
+// TILT EFFECT
+// ======================
+
+const cards = document.querySelectorAll('.card-hover');
+
+cards.forEach(card=>{
+
+    card.addEventListener('mousemove',(e)=>{
+
+        const rect = card.getBoundingClientRect();
+
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const rotateY = ((x / rect.width)-0.5) * 12;
+        const rotateX = ((y / rect.height)-0.5) * -12;
+
+        card.style.transform = `
+            perspective(1000px)
+            rotateX(${rotateX}deg)
+            rotateY(${rotateY}deg)
+            translateY(-8px)
+        `;
+
+    });
+
+    card.addEventListener('mouseleave',()=>{
+
+        card.style.transform = `
+            perspective(1000px)
+            rotateX(0deg)
+            rotateY(0deg)
+            translateY(0px)
+        `;
+
+    });
+
+});
+
+// ======================
+// THREE JS
+// ======================
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+    75,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    1000
+);
+
+camera.position.z = 10;
+
+const renderer = new THREE.WebGLRenderer({
+    canvas:document.getElementById('bg-canvas'),
+    alpha:true,
+    antialias:true
+});
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+renderer.setPixelRatio(window.devicePixelRatio);
+
+// ======================
+// MOLECULAR SPHERE
+// ======================
+
+const group = new THREE.Group();
+scene.add(group);
+
+const geometry = new THREE.IcosahedronGeometry(2.5,25);
+
+const material = new THREE.MeshPhysicalMaterial({
+    color:0x7c3aed,
+    roughness:0.1,
+    metalness:0.2,
+    transmission:1,
+    transparent:true,
+    opacity:.95,
+    clearcoat:1,
+    emissive:0x220044,
+    emissiveIntensity:1
+});
+
+const sphere = new THREE.Mesh(geometry, material);
+
+group.add(sphere);
+
+// WIREFRAME
+
+const wire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(2.8,8),
+    new THREE.MeshBasicMaterial({
+        color:0x00d4ff,
+        wireframe:true,
+        transparent:true,
+        opacity:.18
+    })
+);
+
+group.add(wire);
+
+// ======================
+// CONNECTED PARTICLES
+// ======================
+
+const particlesGeometry = new THREE.BufferGeometry();
+
+const particleCount = 180;
+
+const positions = [];
+
+for(let i=0;i<particleCount;i++){
+
+    positions.push(
+        (Math.random()-0.5)*18,
+        (Math.random()-0.5)*18,
+        (Math.random()-0.5)*18
+    );
+
+}
+
+particlesGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions,3)
+);
+
+const particlesMaterial = new THREE.PointsMaterial({
+    color:0xffffff,
+    size:0.05
+});
+
+const particleSystem = new THREE.Points(
+    particlesGeometry,
+    particlesMaterial
+);
+
+scene.add(particleSystem);
+
+// LINES
+
+const lineMaterial = new THREE.LineBasicMaterial({
+    color:0x7c3aed,
+    transparent:true,
+    opacity:.15
+});
+
+for(let i=0;i<particleCount;i+=2){
+
+    const lineGeometry = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(
+            positions[i*3],
+            positions[i*3+1],
+            positions[i*3+2]
+        ),
+        new THREE.Vector3(
+            positions[(i+1)*3],
+            positions[(i+1)*3+1],
+            positions[(i+1)*3+2]
+        )
+    ]);
+
+    const line = new THREE.Line(lineGeometry,lineMaterial);
+
+    scene.add(line);
+
+}
+
+// ======================
+// LIGHTS
+// ======================
+
+const ambient = new THREE.AmbientLight(0xffffff,.8);
+scene.add(ambient);
+
+const light1 = new THREE.PointLight(0x00d4ff,4);
+light1.position.set(5,5,5);
+
+const light2 = new THREE.PointLight(0x7c3aed,4);
+light2.position.set(-5,-5,5);
+
+scene.add(light1);
+scene.add(light2);
+
+// ======================
+// PARALLAX
+// ======================
+
+let mouseX = 0;
+let mouseY = 0;
+
+document.addEventListener('mousemove',(e)=>{
+
+    mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+    mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+
+});
+
+// ======================
+// COLORS
+// ======================
+
+const colors = [
+
+    new THREE.Color("#00d4ff"),
+    new THREE.Color("#7c3aed"),
+    new THREE.Color("#00ffb3"),
+    new THREE.Color("#3b82f6"),
+    new THREE.Color("#8b5cf6")
+
+];
+
+// ======================
+// ANIMATION
+// ======================
+
+const clock = new THREE.Clock();
+
+function animate(){
+
+    requestAnimationFrame(animate);
+
+    const elapsed = clock.getElapsedTime();
+
+    // SPHERE
+
+    sphere.rotation.y += .003;
+    sphere.rotation.x += .001;
+
+    wire.rotation.y -= .002;
+
+    group.position.y = Math.sin(elapsed*.7)*.3;
+
+    // COLOR SHIFT
+
+    const colorIndex =
+    Math.floor(elapsed*.5) % colors.length;
+
+    const nextIndex =
+    (colorIndex + 1) % colors.length;
+
+    const factor =
+    (elapsed*.5) % 1;
+
+    sphere.material.color.lerpColors(
+        colors[colorIndex],
+        colors[nextIndex],
+        factor
+    );
+
+    sphere.material.emissive.lerpColors(
+        colors[nextIndex],
+        colors[colorIndex],
+        factor
+    );
+
+    // CAMERA
+
+    camera.position.x +=
+    (mouseX*1.5 - camera.position.x) * .03;
+
+    camera.position.y +=
+    (mouseY*1.5 - camera.position.y) * .03;
+
+    camera.lookAt(scene.position);
+
+    renderer.render(scene,camera);
+
+}
+
+animate();
+
+// ======================
+// RESIZE
+// ======================
+
+window.addEventListener('resize',()=>{
+
+    camera.aspect =
+    window.innerWidth / window.innerHeight;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(
+        window.innerWidth,
+        window.innerHeight
+    );
+
+});
+
+</script>
+
+</body>
+</html>
